@@ -1,0 +1,219 @@
+{
+  "timeline": {
+    "thinking": {
+      "verb": "Thought",
+      "live": "Thinking…",
+      "done": "Thought"
+    },
+    "status": {
+      "running": "Running",
+      "failed": "Failed",
+      "canceled": "Canceled",
+      "done": "Done"
+    },
+    "row": {
+      "running": "Running",
+      "imagePreview": "Image preview",
+      "loadingImage": "Loading image…",
+      "loadAnyway": "Load anyway",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "close": "Close",
+      "wrap": "Wrap",
+      "noWrap": "No wrap",
+      "renderFailed": "This row could not be rendered."
+    },
+    "tool": {
+      "command": "Command",
+      "image": "Image",
+      "read": "Read",
+      "write": "Write",
+      "edit": "Edit",
+      "search": "Search",
+      "webSearch": "Web search",
+      "fetch": "Fetch",
+      "browser": "Browser",
+      "code": "Code",
+      "tasks": "Tasks",
+      "question": "Asked"
+    },
+    "browser": {
+      "open": "Open",
+      "click": "Click",
+      "type": "Type",
+      "snapshot": "Snapshot",
+      "scroll": "Scroll",
+      "navigate": "Navigate",
+      "wait": "Wait",
+      "close": "Close",
+      "run": "Run",
+      "find": "Find"
+    },
+    "image": {
+      "unsupportedFormat": "Unsupported image format",
+      "notFile": "Not a file",
+      "tooLarge": "Large image ({{size}} MB, above the {{limit}} MB preview limit)",
+      "tooLargeHard": "Image is above the 64 MB hard limit and cannot be previewed",
+      "unreadable": "Could not read the image",
+      "detail": "{{message}}"
+    }
+  },
+  "streamStats": {
+    "turnsSteps": "{{turns}} turns · {{steps}} steps",
+    "firstToken": "First token {{latency}}",
+    "contextPercent": "Context {{percent}}%",
+    "cacheHit": "Cache hit {{percent}}%",
+    "expand": "Expand answer stats",
+    "collapse": "Collapse answer stats",
+    "contextLine": "Context  {{used}} / {{max}}  {{bar}}  {{percent}}%",
+    "tokensLine": "Tokens  {{parts}}",
+    "tokenInput": "in {{tokens}}",
+    "tokenCached": "cached {{tokens}}",
+    "tokenOutput": "out {{tokens}}",
+    "routeLine": "Route  {{route}}",
+    "routeWithThinking": "Route  {{route}} · thinking {{option}}",
+    "toolsLine": "Tools  {{calls}}{{duration}}",
+    "tools_one": "{{count}} call",
+    "tools_other": "{{count}} calls"
+  },
+  "settings": {
+    "title": "Display settings",
+    "command": "DSH display settings",
+    "intro": "Row spacing and the language this plugin draws in. Language changes apply immediately; row spacing applies when you save.",
+    "save": "Save",
+    "saving": "Saving…",
+    "reset": "Restore defaults",
+    "saved": "Saved",
+    "saveFailed": "Could not save",
+    "resetDone": "Defaults restored",
+    "resetFailed": "Could not restore defaults",
+    "invalidNumber": "“{{label}}” is not a valid number",
+    "language": {
+      "label": "Language",
+      "hint": "Automatic follows Paseo's app language. A choice here overrides it for this plugin's own screens.",
+      "auto": "Automatic",
+      "en": "English",
+      "zhCN": "简体中文"
+    },
+    "field": {
+      "rowMarginY": {
+        "label": "Extra spacing between rows",
+        "hint": "Added on top of the host's fixed 16px for tool rows and the streaming thinking row. Negative values are allowed: 8 → about 24px, -8 → about 8px, -16 → about 0px. Range -16 to 24."
+      },
+      "toolRowPaddingY": {
+        "label": "Tool row vertical padding (inside the row)",
+        "hint": "Changes only the padding inside a row, not the gap between rows. To tighten the gap, edit “Extra spacing between rows” above. Range 0 to 12."
+      },
+      "toolRowMinHeight": {
+        "label": "Tool row minimum height",
+        "hint": "How tall a row is at minimum; with padding 0 it can shrink to about the icon height (about 17px). Range 12 to 64."
+      },
+      "toolRowGap": {
+        "label": "Horizontal gap between icon and text",
+        "hint": "Between the icon, the verb and the target. Range 0 to 24."
+      },
+      "commandMaxHeightRatio": {
+        "label": "Command block maximum height (share of the window)",
+        "hint": "0.25 means at most a quarter of the window height; beyond that the command block scrolls internally and the output area stays visible. Range 0.1 to 0.6."
+      },
+      "commandMinHeight": {
+        "label": "Command block minimum height cap",
+        "hint": "The height the command block keeps even in a very small window, in pixels. Range 60 to 360."
+      }
+    },
+    "renderFailed": "This screen could not be rendered."
+  },
+  "plugins": {
+    "page": {
+      "title": "DSH Plugins"
+    },
+    "header": {
+      "refresh": "Refresh",
+      "refreshing": "Refreshing…",
+      "checkUpdates": "Check for updates",
+      "checkingUpdates": "Checking…",
+      "notice": "Changes apply to new sessions; running sessions keep their current state.",
+      "retry": "Retry",
+      "profile": "{{profile}} · {{host}}"
+    },
+    "groups": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "dependencies": "Plain dependencies"
+    },
+    "badges": {
+      "official": "Built in",
+      "protected": "Protected",
+      "client": "Web UI",
+      "platformUnsupported": "Not supported here",
+      "missing": "Missing",
+      "updateAvailable": "Update to {{version}}"
+    },
+    "bundle": {
+      "dependencyNote": "This is a plain dependency, not a DSH bundle; it does not become a profile layer.",
+      "clientNote": "Its UI only appears in DSH Web/Desktop.",
+      "platforms": "Supported platforms: {{platforms}}",
+      "remove": "Remove",
+      "confirmRemove": "Confirm removal",
+      "cancel": "Cancel",
+      "update": "Update to {{version}}",
+      "confirmUpdate": "Confirm update to {{version}}",
+      "platformsUnknown": "This bundle does not list support for the current platform."
+    },
+    "install": {
+      "title": "Install a DSH plugin",
+      "hint": "Only npm registry package names are accepted. The package is checked for dsh.bundle before installation.",
+      "placeholder": "Package name or name@version",
+      "check": "Check",
+      "checking": "Checking…",
+      "confirm": "Install",
+      "unknown": "Unknown package",
+      "trust": "This is third-party code. It runs inside every new DSH session. Install only packages you trust.",
+      "notBundle": "This package does not declare dsh.bundle, so it would not take effect in this profile."
+    },
+    "job": {
+      "installAction": "Installation",
+      "removeAction": "Removal",
+      "updateAction": "Update",
+      "checkAction": "Update check",
+      "running": "{{action}} in progress…",
+      "failed": "{{action}} failed",
+      "succeeded": "{{action}} finished",
+      "failedBadge": "Failed",
+      "doneBadge": "Done",
+      "updatesFound_one": "{{count}} update available.",
+      "updatesFound_other": "{{count}} updates available."
+    },
+    "status": {
+      "loadingProfile": "Reading the profile…"
+    },
+    "errors": {
+      "profile-unreadable": "Could not read the profile's package.json.",
+      "profile-invalid": "The profile's package.json is not valid JSON.",
+      "invalid-platform": "This bundle does not support the current platform.",
+      "lock-timeout": "Timed out waiting for the profile write lock.",
+      "invalid-name": "The bundle name is empty.",
+      "protected": "This bundle is protected.",
+      "not-installed": "This package is not installed.",
+      "not-a-bundle": "This package does not declare dsh.bundle.",
+      "invalid-spec": "Only npm registry package names are supported.",
+      "registry-unreadable": "Could not read the registry response.",
+      "registry-invalid": "The registry returned no usable package information.",
+      "already-installed": "This package is already installed. Enable it in the list instead.",
+      "not-removable": "Only packages in the profile dependencies can be removed.",
+      "not-in-dependencies": "This package is not a profile dependency.",
+      "invalid-version": "This is not a valid registry version.",
+      "check-failed": "Some bundles could not be checked.",
+      "disposed": "The plugin was unloaded.",
+      "busy": "Another management task is running.",
+      "job-missing": "The task is no longer available.",
+      "spawn-failed": "Could not start dsh.",
+      "command-failed": "The dsh command failed.",
+      "request-failed": "The request failed.",
+      "render": "This screen failed to render. Reopen it; if it happens again, check the daemon log."
+    }
+  }
+}

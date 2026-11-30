@@ -1,0 +1,55 @@
+{
+  "name": "paseo-dsh-desktop",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness (dsh) as a native Paseo provider on the DSH `desktop` profile: the provider drives the same profile, model routes, credentials, tools and permissions the DeepSeek Harness desktop app uses.",
+  "keywords": [
+    "paseo",
+    "paseo-plugin",
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "desktop",
+    "provider"
+  ],
+  "author": "Vincent-the-gamer",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vincent-the-gamer/paseo-dsh-desktop.git",
+    "directory": "paseo-plugin"
+  },
+  "homepage": "https://github.com/Vincent-the-gamer/paseo-dsh-desktop#readme",
+  "bugs": "https://github.com/Vincent-the-gamer/paseo-dsh-desktop/issues",
+  "files": [
+    "paseo-plugin.json",
+    "index.server.ts",
+    "shared/",
+    "server/",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "index.client.tsx",
+    "client/"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate-bridge-assets.mjs",
+    "prepack": "node scripts/generate-bridge-assets.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@getpaseo/plugin": ">=0.16.0"
+  },
+  "peerDependenciesMeta": {
+    "@getpaseo/plugin": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "^0.16.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.3.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}

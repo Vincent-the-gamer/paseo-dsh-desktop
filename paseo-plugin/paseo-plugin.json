@@ -1,0 +1,14 @@
+{
+  "id": "dsh-paseo-desktop",
+  "name": "DeepSeek Harness (Desktop profile)",
+  "description": "Drive DeepSeek Harness through the DSH `desktop` profile the desktop app owns: its model routes, credentials, tools, skills, MCP servers and permissions.",
+  "translations": {
+    "zh-CN": {
+      "name": "DeepSeek Harness（桌面配置）",
+      "description": "通过桌面应用自己的 `desktop` 配置驱动 DeepSeek Harness：沿用它的模型路由、凭据、工具、技能、MCP 与权限设置。"
+    }
+  },
+  "requirements": {
+    "paseo": ">=0.16.0"
+  }
+}
