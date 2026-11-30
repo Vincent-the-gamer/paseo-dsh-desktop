@@ -1,5 +1,5 @@
 {
-  "name": "dsh-paseo-bridge",
+  "name": "@vince-gamer/dsh-paseo-bridge",
   "version": "0.1.0",
   "private": true,
   "description": "DSH profile bundle that serves a Paseo-drivable runtime over stdio JSON-RPC, including user-question cards, plan mode and thinking-effort control.",
