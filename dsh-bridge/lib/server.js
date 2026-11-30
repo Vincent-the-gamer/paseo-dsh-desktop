@@ -1047,6 +1047,20 @@ export class PaseoHarnessServer {
 
   /** Report the routes and models the runtime can serve, for the Paseo catalog. */
   async catalog() {
+    // The loader applies the profile's plugins asynchronously, and each one
+    // registers its providers while it applies. A catalog read that skips that
+    // wait sees only the plugins already applied: a bundle that registers its
+    // models synchronously (for example a bundled model list) satisfies the read
+    // in a few milliseconds, while every route configured in the profile's own
+    // `cordis.patch.yml` is still missing, and the picker silently offers the
+    // small list. Waiting for the loader makes the provider list complete rather
+    // than racing it; `initialize` waits for the same service for the same
+    // reason.
+    try {
+      await this.ctx.get('loader')?.await();
+    } catch {
+      /* an unreadable loader leaves the poll below as the only guard */
+    }
     const llm = this.ctx.get('llm');
     if (llm === undefined) {
       return { providers: [], models: [], planMode: this.ctx.get('planMode') !== undefined };
@@ -1106,11 +1120,18 @@ export class PaseoHarnessServer {
     };
 
     let { providers, models } = await collect();
+    // An adapter may still materialize a catalog on first use, so keep the
+    // original bounded window - but compare against the previous count instead
+    // of only the empty list. Stopping at "not empty" is what dropped every
+    // route that registered after the first one; comparing counts keeps waiting
+    // while the list is still growing and stops as soon as it is complete.
     const deadline = Date.now() + 3000;
-    while (models.length === 0 && Date.now() < deadline) {
+    let previous = -1;
+    do {
+      previous = models.length;
       await new Promise((resolve) => setTimeout(resolve, 200));
       ({ providers, models } = await collect());
-    }
+    } while ((models.length !== previous || models.length === 0) && Date.now() < deadline);
 
     // A catalog read happens before any session pins a route, so the profile's
     // configured default is the honest answer.
