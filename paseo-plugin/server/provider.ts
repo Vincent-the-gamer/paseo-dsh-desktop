@@ -106,7 +106,7 @@ function profileName(): string {
 function launchIdentity(): string {
   try {
     const launch = desktopLaunch(process.env);
-    return `${launch.command}\0${launch.args.join("\0")}\0${launch.env.DSH_DESKTOP_ROOT ?? ""}`;
+    return `${launch.command}\0${launch.args.join("\0")}\0${launch.env.DSH_DESKTOP_ROOT ?? ""}\0${launch.env.DSH_DESKTOP_RESOURCES ?? ""}`;
   } catch (error) {
     return `unresolved:${messageOf(error)}`;
   }

@@ -40,7 +40,8 @@ if (root === undefined || root === "") {
   process.exit(1);
 }
 
-const packages = join(root, "resources", "app.asar", "dsh", "node_modules", "@deepseek-ai");
+const resources = process.env.DSH_DESKTOP_RESOURCES ?? join(root, "resources");
+const packages = join(resources, "app.asar", "dsh", "node_modules", "@deepseek-ai");
 const load = (path) => import(pathToFileURL(path).href);
 
 const { runProfile } = await load(join(packages, "dsh", "lib", "profile-boot.js"));

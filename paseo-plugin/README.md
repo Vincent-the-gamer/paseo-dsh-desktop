@@ -26,9 +26,9 @@
 ## 前置条件
 
 1. 装好 **DeepSeek Harness 桌面版**，并至少启动过一次（这样 `%USERPROFILE%\.dsh\profiles\desktop`
-   才存在，里面才有你的模型路由和凭据）。
+   / `~/.dsh/profiles/desktop` 才存在，里面才有你的模型路由和凭据）。
 2. **Paseo ≥ 0.16.0**。
-3. 目前只支持 **Windows**（桌面版的目录结构和 `DeepSeek Harness.exe` 是 Windows 形态）。
+3. 支持 **Windows**（含 `DeepSeek Harness.exe` 的安装目录）和 **macOS**（`DeepSeek Harness.app`）。
 
 ## 安装
 
@@ -61,7 +61,7 @@ Paseo 会提示一句「Plugins are trusted, unsandboxed code...」——插件�
 
 | 变量 | 作用 |
 |---|---|
-| `DSH_DESKTOP_HOME` | 桌面版安装目录（含 `DeepSeek Harness.exe`）。默认自动找 `%LOCALAPPDATA%\Programs\DeepSeek Harness` 等位置 |
+| `DSH_DESKTOP_HOME` | 桌面版安装位置。Windows：含 `DeepSeek Harness.exe` 的目录，默认找 `%LOCALAPPDATA%\Programs\DeepSeek Harness` 等位置；macOS：`DeepSeek Harness.app`，默认找 `/Applications`、`~/Applications` |
 | `DSH_PASEO_PROFILE` | 覆盖 profile 名，默认 `desktop`（一般不用动） |
 | `DSH_HOME` | 覆盖 `~/.dsh` 根目录 |
 
@@ -90,7 +90,7 @@ owns**, so Paseo sessions inherit its model routes, credentials, skills, MCP ser
 presets and `AGENTS.md` rules instead of building a separate profile.
 
 **Requirements:** DeepSeek Harness desktop installed and launched at least once, Paseo ≥ 0.16.0,
-Windows.
+Windows or macOS.
 
 **Install:** `paseo plugin install <this directory>` and accept the "Plugins are trusted, unsandboxed
 code" prompt. A **DeepSeek Harness (Desktop profile)** provider then appears with the desktop app's

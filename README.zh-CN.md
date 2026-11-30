@@ -24,9 +24,9 @@
 
 | | |
 |---|---|
-| 操作系统 | **Windows**——桌面版的目录结构和 `DeepSeek Harness.exe` 都是 Windows 形态 |
+| 操作系统 | **Windows**（含 `DeepSeek Harness.exe` 和 `resources\app.asar` 的安装目录）或 **macOS**（`/Applications` 或 `~/Applications` 下的 `DeepSeek Harness.app`） |
 | Paseo | **≥ 0.16.0**，`paseo` CLI 在 `PATH` 上 |
-| DeepSeek Harness | 装好桌面版并**至少启动过一次**，`%USERPROFILE%\.dsh\profiles\desktop` 已存在 |
+| DeepSeek Harness | 装好桌面版并**至少启动过一次**，`%USERPROFILE%\.dsh\profiles\desktop`（macOS：`~/.dsh/profiles/desktop`）已存在 |
 
 ## 安装
 
@@ -42,7 +42,7 @@ Paseo 会提示 *"Plugins are trusted, unsandboxed code…"*——这是正常�
 
 ### 让 Agent 帮你安装
 
-把下面这段提示词贴给能在目标 Windows 机器上执行命令的编码 Agent（Claude Code、Codex、Zed、
+把下面这段提示词贴给能在目标 Windows / macOS 机器上执行命令的编码 Agent（Claude Code、Codex、Zed、
 Cursor 等）。把 `<repository>` 换成本仓库的本地路径或 Git 地址。
 
 ````text
@@ -52,7 +52,7 @@ Cursor 等）。把 `<repository>` 换成本仓库的本地路径或 Git 地址�
 插件目录：<repository>/paseo-plugin
 
 1. 检查前置条件：
-   - 这台机器是 Windows；不是就停下并告诉我。
+   - 这台机器是 Windows 或 macOS；都不是就停下并告诉我。
    - `paseo --version` 能跑，且版本 >= 0.16.0。
    - DeepSeek Harness 桌面版已安装并至少启动过一次，即
      %USERPROFILE%\.dsh\profiles\desktop\package.json 存在。
@@ -67,9 +67,10 @@ Cursor 等）。把 `<repository>` 换成本仓库的本地路径或 Git 地址�
      `[dsh-paseo] desktop profile "desktop" at ...` 这样的行，且没有包含
      `could not provision` 的行。
 
-4. 如果日志说找不到桌面应用：找到包含 `DeepSeek Harness.exe` 的目录（通常在
-   %LOCALAPPDATA%\Programs\DeepSeek Harness），给 Paseo daemon 设好 DSH_DESKTOP_HOME，
-   执行 `paseo plugin reload dsh-paseo-desktop`，再重复第 3 步。
+4. 如果日志说找不到桌面应用：Windows 上找到包含 `DeepSeek Harness.exe` 的目录（通常在
+   %LOCALAPPDATA%\Programs\DeepSeek Harness），macOS 上指向 `DeepSeek Harness.app`；
+   给 Paseo daemon 设好 DSH_DESKTOP_HOME，执行 `paseo plugin reload dsh-paseo-desktop`，
+   再重复第 3 步。
 
 5. 绝对不要修改 %USERPROFILE%\.dsh\profiles\desktop\package.json、cordis.yml 或
    cordis.patch.yml。这个插件只允许写
@@ -101,9 +102,9 @@ Cursor 等）。把 `<repository>` 换成本仓库的本地路径或 Git 地址�
 
 | 变量 | 作用 |
 |---|---|
-| `DSH_DESKTOP_HOME` | 桌面版安装目录（含 `DeepSeek Harness.exe`）。默认依次尝试 `%LOCALAPPDATA%\Programs\DeepSeek Harness`、`%PROGRAMFILES%\DeepSeek Harness`、`%LOCALAPPDATA%\DeepSeek Harness`。 |
+| `DSH_DESKTOP_HOME` | 桌面版安装位置。Windows：含 `DeepSeek Harness.exe` 的目录，默认依次尝试 `%LOCALAPPDATA%\Programs\DeepSeek Harness`、`%PROGRAMFILES%\DeepSeek Harness`、`%LOCALAPPDATA%\DeepSeek Harness`；macOS：`.app` 包（或其 `Contents`），默认依次尝试 `/Applications/DeepSeek Harness.app`、`~/Applications/DeepSeek Harness.app`。 |
 | `DSH_PASEO_PROFILE` | 要驱动的 profile 名，默认 `desktop`。一般不用动。 |
-| `DSH_HOME` | 存放所有 DSH profile 的根目录，默认 `%USERPROFILE%\.dsh`。 |
+| `DSH_HOME` | 存放所有 DSH profile 的根目录，默认 `%USERPROFILE%\.dsh`（macOS：`~/.dsh`）。 |
 | `DSH_BINARY` | DSH Plugins 页面调用的 `dsh` 可执行文件。默认用 `PATH` 上的 `dsh`，其次 `~/.local/bin/dsh`。 |
 
 Paseo 内的设置：时间线的行距与命令块高度（Display settings 页），以及插件自己界面的语言
@@ -114,7 +115,7 @@ Paseo 内的设置：时间线的行距与命令块高度（Display settings 页
 | 现象 | 处理 |
 |---|---|
 | `the DSH profile "desktop" does not exist` | 先启动一次 DeepSeek Harness 桌面版，再执行 `paseo plugin reload dsh-paseo-desktop`。 |
-| `the DeepSeek Harness desktop app was not found` | 把 `DSH_DESKTOP_HOME` 指到含 `DeepSeek Harness.exe` 的目录，然后重载插件。 |
+| `the DeepSeek Harness desktop app was not found` | 把 `DSH_DESKTOP_HOME` 指到含 `DeepSeek Harness.exe` 的目录（Windows）或 `DeepSeek Harness.app`（macOS），然后重载插件。 |
 | `the bridge launcher is missing` | 重载插件，让它重新注入 profile。 |
 | 模型选择里没有这个 provider | 看 `paseo plugin logs dsh-paseo-desktop`。注入失败时 provider 仍会注册，真正的错误要等开会话时才报出来。 |
 | 会话能开，但没有可选模型 | 桌面 profile 里没有配置任何模型路由。在桌面应用里设一个默认模型，目录是从 profile 读的。 |
