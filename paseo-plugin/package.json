@@ -35,6 +35,8 @@
   "scripts": {
     "generate": "node scripts/generate-bridge-assets.mjs",
     "prepack": "node scripts/generate-bridge-assets.mjs",
+    "release": "node scripts/publish.mjs",
+    "release:dry": "node scripts/publish.mjs --dry-run",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
