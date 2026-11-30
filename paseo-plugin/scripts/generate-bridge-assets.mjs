@@ -43,6 +43,13 @@ const wanted = walk(bridgeDir).filter((path) => {
 
 const bridgeFiles = wanted.map((path) => [path, readFileSync(join(bridgeDir, path), "utf8")]);
 const patchTemplate = readFileSync(templateFile, "utf8");
+// Derive the package name instead of hardcoding it: bootstrap.ts provisions the
+// bridge under this name and the overlay loads it by that same name, so the
+// embedded package.json and the generated constant must never drift apart.
+const bridgePackageName = JSON.parse(readFileSync(join(bridgeDir, "package.json"), "utf8")).name;
+if (typeof bridgePackageName !== "string" || bridgePackageName === "") {
+  throw new Error("dsh-bridge/package.json must declare a name");
+}
 const b64 = (value) => Buffer.from(value, "utf8").toString("base64");
 
 const lines = [
@@ -53,7 +60,7 @@ const lines = [
   "// provision ~/.dsh/profiles/<name> at load without shipping the bridge as",
   "// separate files (npm and git plugin installs run no install scripts).",
   "",
-  'export const BRIDGE_PACKAGE_NAME = "dsh-paseo-bridge";',
+  `export const BRIDGE_PACKAGE_NAME = ${JSON.stringify(bridgePackageName)};`,
   "",
   "/** Path -> base64 file content, relative to the bridge package root. */",
   "export const BRIDGE_FILES: Readonly<Record<string, string>> = {",
