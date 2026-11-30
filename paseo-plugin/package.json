@@ -21,6 +21,8 @@
   "homepage": "https://github.com/Vincent-the-gamer/paseo-dsh-desktop#readme",
   "bugs": "https://github.com/Vincent-the-gamer/paseo-dsh-desktop/issues",
   "files": [
+    "OVERVIEW.*.md",
+    "OVERVIEW.md",
     "paseo-plugin.json",
     "index.server.ts",
     "shared/",
@@ -28,7 +30,6 @@
     "icon.svg",
     "README.md",
     "LICENSE",
-    "THIRD-PARTY-NOTICES.md",
     "index.client.tsx",
     "client/"
   ],
@@ -37,7 +38,8 @@
     "prepack": "node scripts/generate-bridge-assets.mjs",
     "release": "node scripts/publish.mjs",
     "release:dry": "node scripts/publish.mjs --dry-run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "release:check": "node scripts/publish.mjs --check"
   },
   "peerDependencies": {
     "@getpaseo/plugin": ">=0.16.0"
@@ -53,5 +55,8 @@
     "@types/react": "^19.3.0",
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
