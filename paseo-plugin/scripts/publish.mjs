@@ -3,7 +3,7 @@
  * Publish `paseo-plugin` to npm, then hand the release to the plugin registry.
  *
  * The checks follow Paseo's publishing contract
- * (https://paseo.sh/docs/plugins/publishing), which a bare `npm publish` does
+ * (https://paseo.sh/docs/plugins/publishing), which a bare `pnpm publish` does
  * not cover:
  *
  * - the npm identity the registry pins a listing to: a public scope, a semver
@@ -11,14 +11,14 @@
  * - a lockfile for every installed dependency tree it would ship (this package
  *   has no runtime dependencies, so it must ship none);
  * - the files the tarball actually contains, inspected through
- *   `npm pack --dry-run --ignore-scripts`, so nothing the runtime imports is
+ *   `pnpm pack --dry-run --ignore-scripts`, so nothing the runtime imports is
  *   left in the repository;
  * - `OVERVIEW.md` and its translations, with the strings the overview validator
  *   rejects;
  * - the registry fields in `paseo-plugin.json`: `id`, `name`, `description`,
  *   `requirements.paseo`, `translations`, `icon` and `media`.
  *
- * The publish itself is `npm publish --access public`, pinned to the registry.
+ * The publish itself is `pnpm publish --access public`, pinned to the registry.
  * Afterwards the script verifies the published version and prints the registry
  * submission, which is the step that puts the plugin in the market: an issue in
  * getpaseo/plugins that a reviewer turns into a listing.
@@ -26,25 +26,25 @@
  * Usage:
  *   node scripts/publish.mjs                 # validate, publish latest
  *   node scripts/publish.mjs --check         # validate only, publish nothing
- *   node scripts/publish.mjs --dry-run       # validate, then `npm publish --dry-run`
+ *   node scripts/publish.mjs --dry-run       # validate, then `pnpm publish --dry-run`
  *   node scripts/publish.mjs --tag next      # publish under a dist-tag
  *   node scripts/publish.mjs --otp 123456    # 2FA one-time password
  *
  * Flags:
  *   --check              Run every check and stop before uploading.
- *   --dry-run, -n        Run `npm publish --dry-run` after the checks.
+ *   --dry-run, -n        Run `pnpm publish --dry-run` after the checks.
  *   --yes, -y            Skip the confirmation prompt (required on a non-TTY).
  *   --allow-dirty        Publish with uncommitted changes (also passes
- *                        --no-git-checks to pnpm/yarn).
+ *                        --no-git-checks to the package manager).
  *   --no-git-checks      Skip the package manager's branch/remote checks.
  *   --skip-checks        Skip locales and typecheck.
- *   --skip-auth-check    Skip `npm whoami`.
+ *   --skip-auth-check    Skip `pnpm whoami`.
  *   --tag <tag>          Dist-tag to publish under (default: latest).
  *   --otp <code>         2FA one-time password.
  *
  * Environment:
  *   NPM_REGISTRY         Registry to publish to (default: https://registry.npmjs.org).
- *   PKG_MANAGER          Package manager binary (default: npm).
+ *   PKG_MANAGER          Package manager binary (default: pnpm).
  *   OVERVIEW_ALLOWED_COMMANDS
  *                        Set to `1` to skip the overview validator's banned-string
  *                        check; for local experiments only, never for a release.
@@ -80,7 +80,7 @@ const valueOf = (flag) => {
 };
 
 const registry = valueOf("--registry") ?? process.env.NPM_REGISTRY ?? "https://registry.npmjs.org";
-const pm = process.env.PKG_MANAGER ?? "npm";
+const pm = process.env.PKG_MANAGER ?? "pnpm";
 const checkOnly = has("--check");
 const dryRun = has("--dry-run", "-n");
 const assumeYes = has("--yes", "-y");
@@ -212,11 +212,11 @@ function checkRuntimeDependencies() {
   }
   if (!existsSync(join(pkgDir, "npm-shrinkwrap.json"))) {
     fail(`runtime dependencies (${runtime.join(", ")}) must ship a published lockfile.\n`
-      + "  Run, in the plugin directory:\n"
+      + "  Generate one, in the plugin directory:\n"
       + "    npm install --package-lock-only --ignore-scripts\n"
       + "    npm shrinkwrap\n"
-      + "  npm publishes npm-shrinkwrap.json but never package-lock.json, so a repository "
-      + "lockfile alone does not lock what users install.");
+      + "  The registry installs with npm, which publishes only npm-shrinkwrap.json (never "
+      + "package-lock.json or pnpm-lock.yaml), so a repository lockfile alone does not lock what users install.");
   }
   if (!filesInShrinkwrap().includes("npm-shrinkwrap.json")) {
     fail("npm-shrinkwrap.json exists but package.json \"files\" excludes it");
@@ -422,18 +422,21 @@ function checkOverviewText(file) {
  * must already be on disk.
  */
 function packFileList() {
-  const stdout = capture("npm", ["pack", "--dry-run", "--ignore-scripts", "--json"]);
+  const stdout = capture(pm, ["pack", "--dry-run", "--ignore-scripts", "--json"]);
   let parsed;
   try {
     parsed = JSON.parse(stdout);
   } catch {
-    fail(`could not parse the file list from npm pack:\n${stdout}`);
+    fail(`could not parse the file list from ${pm} pack:\n${stdout}`);
   }
+  // npm returns an array (or an object keyed by name); pnpm returns the entry itself.
   const entry = Array.isArray(parsed)
     ? parsed[0]
-    : parsed?.[pkg.name] ?? Object.values(parsed ?? {})[0];
+    : Array.isArray(parsed?.files)
+      ? parsed
+      : parsed?.[pkg.name] ?? Object.values(parsed ?? {})[0];
   if (entry === undefined || !Array.isArray(entry.files)) {
-    fail("npm pack returned no file list; run `npm pack --dry-run --ignore-scripts --json` by hand");
+    fail(`${pm} pack returned no file list; run "${pm} pack --dry-run --ignore-scripts --json" by hand`);
   }
   return { files: entry.files.map((file) => String(file.path)), filename: String(entry.filename ?? "") };
 }
@@ -504,7 +507,7 @@ function checkAuth() {
 function checkVersionAvailable() {
   let published;
   try {
-    published = capture("npm", ["view", `${pkg.name}@${pkg.version}`, "version", "--registry", registry]);
+    published = capture(pm, ["view", `${pkg.name}@${pkg.version}`, "version", "--registry", registry]);
   } catch {
     return; // an unpublished name or an offline registry is not this check's business
   }
@@ -519,7 +522,7 @@ function publish() {
   if (dryRun) args.push("--dry-run");
   if (distTag !== undefined) args.push("--tag", distTag);
   if (otp !== undefined) args.push("--otp", otp);
-  // `--no-git-checks` belongs to pnpm and yarn; npm has no such flag.
+  // pnpm and yarn run their own branch/remote checks; npm has no such flag.
   if ((noGitChecks || allowDirty) && pm !== "npm") args.push("--no-git-checks");
   log(`${pm} ${args.join(" ")}`);
   run(pm, args);
@@ -527,7 +530,7 @@ function publish() {
 
 /** Confirm the upload landed, so the hand-off below cannot describe a failed release. */
 function verifyPublished() {
-  const published = capture("npm", [
+  const published = capture(pm, [
     "view", `${pkg.name}@${pkg.version}`, "version", "--registry", registry,
   ]);
   if (published !== pkg.version) {
