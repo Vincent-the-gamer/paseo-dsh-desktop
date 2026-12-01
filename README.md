@@ -28,9 +28,9 @@ re-enter.
 
 | | |
 |---|---|
-| OS | **Windows** — the desktop app's layout and `DeepSeek Harness.exe` are Windows-shaped |
+| OS | **Windows** (a directory holding `DeepSeek Harness.exe` and `resources\app.asar`) or **macOS** (the `DeepSeek Harness.app` bundle in `/Applications` or `~/Applications`) |
 | Paseo | **≥ 0.16.0**, with the `paseo` CLI on `PATH` |
-| DeepSeek Harness | Desktop app installed and **launched at least once**, so `%USERPROFILE%\.dsh\profiles\desktop` exists |
+| DeepSeek Harness | Desktop app installed and **launched at least once**, so `%USERPROFILE%\.dsh\profiles\desktop` (`~/.dsh/profiles/desktop`) exists |
 
 ## Install
 
@@ -58,10 +58,11 @@ Repository: <repository>
 Plugin directory: <repository>/paseo-plugin
 
 1. Check the prerequisites:
-   - This machine runs Windows. If not, stop and say so.
+   - This machine runs Windows or macOS. If not, stop and say so.
    - `paseo --version` works and reports >= 0.16.0.
    - The DeepSeek Harness desktop app is installed and has been launched at least once, so
-     %USERPROFILE%\.dsh\profiles\desktop\package.json exists.
+     %USERPROFILE%\.dsh\profiles\desktop\package.json (~/.dsh/profiles/desktop/package.json)
+     exists.
    If a check fails, report which one and stop. Do not install a different Paseo, and do not
    hand-create the desktop profile.
 
@@ -74,9 +75,9 @@ Plugin directory: <repository>/paseo-plugin
      `[dsh-paseo] desktop profile "desktop" at ...` and no line containing `could not provision`.
 
 4. If the log says the desktop app was not found, find the directory that contains
-   `DeepSeek Harness.exe` (usually %LOCALAPPDATA%\Programs\DeepSeek Harness), set
-   DSH_DESKTOP_HOME to it for the Paseo daemon, run `paseo plugin reload dsh-paseo-desktop`,
-   then repeat step 3.
+   `DeepSeek Harness.exe` on Windows (usually %LOCALAPPDATA%\Programs\DeepSeek Harness) or the
+   `/Applications/DeepSeek Harness.app` bundle on macOS, set DSH_DESKTOP_HOME to it for the Paseo
+   daemon, run `paseo plugin reload dsh-paseo-desktop`, then repeat step 3.
 
 5. Never edit %USERPROFILE%\.dsh\profiles\desktop\package.json, cordis.yml or cordis.patch.yml.
    The only files this plugin may write are inside
@@ -95,7 +96,8 @@ Electron app. The plugin therefore provisions a small bridge inside the profile 
 through the same entry point the app itself uses:
 
 1. On load it writes the bridge bundle to
-   `%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-paseo-bridge\`, together with a
+   `%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-paseo-bridge\`
+   (`~/.dsh/profiles/desktop/node_modules/dsh-paseo-bridge/`), together with a
    `desktop-launcher.mjs` and a `desktop.cordis.patch.yml`. It never touches the profile's own
    `package.json`, `cordis.yml` or `cordis.patch.yml`, so the desktop app is unaffected.
 2. Each Paseo session spawns one bridge process through the desktop app's own binary run as Node
@@ -111,9 +113,9 @@ Details and the full provider contract live in [`paseo-plugin/README.md`](./pase
 
 | Variable | Purpose |
 |---|---|
-| `DSH_DESKTOP_HOME` | Install directory containing `DeepSeek Harness.exe`. Defaults to `%LOCALAPPDATA%\Programs\DeepSeek Harness`, `%PROGRAMFILES%\DeepSeek Harness`, then `%LOCALAPPDATA%\DeepSeek Harness`. |
+| `DSH_DESKTOP_HOME` | Install location. On Windows, the directory containing `DeepSeek Harness.exe`; defaults to `%LOCALAPPDATA%\Programs\DeepSeek Harness`, `%PROGRAMFILES%\DeepSeek Harness`, then `%LOCALAPPDATA%\DeepSeek Harness`. On macOS, the `.app` bundle (or its `Contents`); defaults to `/Applications/DeepSeek Harness.app` then `~/Applications/DeepSeek Harness.app`. |
 | `DSH_PASEO_PROFILE` | Profile name to drive, default `desktop`. You normally do not need this. |
-| `DSH_HOME` | Root that holds every DSH profile, default `%USERPROFILE%\.dsh`. |
+| `DSH_HOME` | Root that holds every DSH profile, default `%USERPROFILE%\.dsh` (`~/.dsh`). |
 | `DSH_BINARY` | The `dsh` executable the DSH Plugins page shells out to. Defaults to `dsh` on `PATH`, then `~/.local/bin/dsh`. |
 
 Settings exposed inside Paseo: timeline row spacing and command block height (Display settings),
@@ -124,7 +126,7 @@ and the language this plugin draws its own screens in (`Automatic`, `English`, `
 | Symptom | Fix |
 |---|---|
 | `the DSH profile "desktop" does not exist` | Launch the DeepSeek Harness desktop app once, then run `paseo plugin reload dsh-paseo-desktop`. |
-| `the DeepSeek Harness desktop app was not found` | Set `DSH_DESKTOP_HOME` to the directory containing `DeepSeek Harness.exe`, then reload the plugin. |
+| `the DeepSeek Harness desktop app was not found` | Set `DSH_DESKTOP_HOME` to the directory containing `DeepSeek Harness.exe` (Windows) or to the `DeepSeek Harness.app` bundle (macOS), then reload the plugin. |
 | `the bridge launcher is missing` | Reload the plugin so it re-provisions the profile. |
 | Provider missing from the model picker | Check `paseo plugin logs dsh-paseo-desktop`; the provider still registers when provisioning fails, and the real error surfaces when a session starts. |
 | A session starts but offers no model | The desktop profile composes no model routes. Set a default model in the desktop app; the catalog is read from the profile. |
@@ -136,7 +138,8 @@ and the language this plugin draws its own screens in (`Automatic`, `English`, `
 paseo plugin remove dsh-paseo-desktop
 ```
 
-The provisioned bridge stays in `%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-paseo-bridge\`.
+The provisioned bridge stays in `%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-paseo-bridge\`
+(`~/.dsh/profiles/desktop/node_modules/dsh-paseo-bridge/`).
 Delete that folder for a clean removal. The desktop app and its settings are unaffected either way.
 
 ## Repository layout

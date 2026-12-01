@@ -26,9 +26,9 @@
 ## 前置条件
 
 1. 装好 **DeepSeek Harness 桌面版**，并至少启动过一次（这样 `%USERPROFILE%\.dsh\profiles\desktop`
-   才存在，里面才有你的模型路由和凭据）。
+   / `~/.dsh/profiles/desktop` 才存在，里面才有你的模型路由和凭据）。
 2. **Paseo ≥ 0.16.0**。
-3. 目前只支持 **Windows**（桌面版的目录结构和 `DeepSeek Harness.exe` 是 Windows 形态）。
+3. 支持 **Windows**（含 `DeepSeek Harness.exe` 的安装目录）和 **macOS**（`DeepSeek Harness.app`）。
 
 ## 安装
 
@@ -61,7 +61,7 @@ Paseo 会提示一句「Plugins are trusted, unsandboxed code...」——插件�
 
 | 变量 | 作用 |
 |---|---|
-| `DSH_DESKTOP_HOME` | 桌面版安装目录（含 `DeepSeek Harness.exe`）。默认自动找 `%LOCALAPPDATA%\Programs\DeepSeek Harness` 等位置 |
+| `DSH_DESKTOP_HOME` | 桌面版安装位置。Windows：含 `DeepSeek Harness.exe` 的目录，默认找 `%LOCALAPPDATA%\Programs\DeepSeek Harness` 等位置；macOS：`DeepSeek Harness.app`，默认找 `/Applications`、`~/Applications` |
 | `DSH_PASEO_PROFILE` | 覆盖 profile 名，默认 `desktop`（一般不用动） |
 | `DSH_HOME` | 覆盖 `~/.dsh` 根目录 |
 
@@ -81,6 +81,35 @@ npx tsc --noEmit
 node scripts/check-locales.mjs
 ```
 
+### 发布
+
+发布走 `scripts/publish.mjs`，按 [Paseo 发布文档](https://paseo.sh/zh-CN/docs/plugins/publishing)
+逐项校验，再交给插件注册表：
+
+- npm 身份：非 `private`、带 `@scope`、semver 版本、公开 GitHub `repository`、`description`；
+- 运行时依赖：本包没有运行时依赖，也就无需 `npm-shrinkwrap.json`；将来若加了，脚本会要求
+  `npm install --package-lock-only --ignore-scripts` 加 `npm shrinkwrap`（npm 只发布
+  `npm-shrinkwrap.json`，仓库里的 `package-lock.json` 不会随包发布）；
+- 展示页：`OVERVIEW.md` 与 `OVERVIEW.<语言>.md` 必须随包发布，且不得出现
+  `paseo plugin add`、`npm install`、`npm i`（注册表校验器会直接拒绝）；
+- `paseo-plugin.json`：`id` 形态、`requirements.paseo`、`translations` 的语言标签与字段、
+  `icon`/`media` 路径；
+- tarball 内容：用 `npm pack --dry-run --ignore-scripts --json` 对比运行时真正需要的文件，
+  只在仓库里存在的文件到不了用户手上。
+
+```bash
+npm run release:check   # 只校验，不上传
+npm run release:dry     # 校验 + npm publish --dry-run
+npm run release         # 校验、发布、核对已发布的版本，并打印注册表提交信息
+```
+
+发布后还有一步才进插件市场：按脚本最后打印的标题、`npm:` 来源和截图 URL 填写
+[提交表单](https://github.com/getpaseo/plugins/issues/new?template=submit-plugin.yml)。
+审核者会固定通过的版本，之后的 npm 发布会自动跟进。
+
+带界面的插件至少需要一张界面截图：写进 `paseo-plugin.json` 的 `media`，或直接在提交
+issue 里给公开图片 URL。缺概览或截图不会阻止审核 PR 开起来，但展示页会更慢。
+
 ---
 
 ## English
@@ -90,7 +119,7 @@ owns**, so Paseo sessions inherit its model routes, credentials, skills, MCP ser
 presets and `AGENTS.md` rules instead of building a separate profile.
 
 **Requirements:** DeepSeek Harness desktop installed and launched at least once, Paseo ≥ 0.16.0,
-Windows.
+Windows or macOS.
 
 **Install:** `paseo plugin install <this directory>` and accept the "Plugins are trusted, unsandboxed
 code" prompt. A **DeepSeek Harness (Desktop profile)** provider then appears with the desktop app's
