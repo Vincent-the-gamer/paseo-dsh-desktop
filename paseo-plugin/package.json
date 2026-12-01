@@ -1,6 +1,6 @@
 {
   "name": "@vince-gamer/paseo-dsh-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Harness (dsh) as a native Paseo provider on the DSH `desktop` profile: the provider drives the same profile, model routes, credentials, tools and permissions the DeepSeek Harness desktop app uses.",
   "keywords": [
     "paseo",
