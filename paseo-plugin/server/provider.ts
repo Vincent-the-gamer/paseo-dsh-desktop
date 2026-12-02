@@ -154,9 +154,9 @@ async function filesIn(dir: string, recursive: boolean): Promise<string[]> {
 /**
  * Hash everything a catalog read depends on. The probe runs the resolved DSH
  * command in `cwd` with this process's environment, and DSH composes the catalog
- * from the home patch, the credentials, the profile's own files and the bridge
- * installed in the profile. These files are small: hashing them costs far less
- * than the DSH process a miss starts.
+ * from the home patch, the profile's own files and the bridge installed in the
+ * profile. These files are small: hashing them costs far less than the DSH
+ * process a miss starts.
  */
 async function catalogInputs(cwd: string): Promise<string> {
   const env = process.env;
@@ -174,7 +174,11 @@ async function catalogInputs(cwd: string): Promise<string> {
   const dir = profileDir(profile, home);
   const files = [
     join(home, "cordis.patch.yml"),
-    join(home, ".credentials.yaml"),
+    // `.credentials.yaml` is deliberately absent: DSH rewrites it on every boot
+    // (token refresh), so the probe process itself changes the file it was hashed
+    // with and every read looks like "configuration changed". The catalog does not
+    // depend on it either - credentials carry rotating auth material, not model
+    // configuration - and staleness is already bounded by CATALOG_TTL_MS.
     ...(await filesIn(dir, false)),
     ...(await filesIn(join(dir, "node_modules", BRIDGE_PACKAGE_NAME), true)),
   ];
