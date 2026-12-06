@@ -262,15 +262,3 @@ node scripts/check-locales.mjs
 The plugin ships TypeScript sources; Paseo compiles them when it loads the plugin. There is no
 separate build step for the client or server code. The bridge assets are committed so Git installs
 work without running scripts.
-
-## Contributing
-
-Issues and pull requests are welcome. Keep the provider contract, the bridge protocol and the
-locale catalogs in sync; run the type check and locale check before opening a PR. For behavior
-changes, include the command or scenario you used to verify them.
-
-## License and credits
-
-MIT. The bridge and the original desktop-profile approach derive from
-[paseo-dsh-desktop](https://github.com/Vincent-the-gamer/paseo-dsh-desktop) (MIT). See
-`THIRD-PARTY-NOTICES.md` in the plugin directory.
