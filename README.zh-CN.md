@@ -238,14 +238,3 @@ node scripts/check-locales.mjs
 
 插件直接发布 TypeScript 源码，Paseo 加载时自行编译；客户端和服务端没有单独的构建步骤。桥资产
 已提交，Git 安装不需要执行脚本。
-
-## 贡献
-
-欢迎 issue 和 PR。改 provider 契约、桥协议或语言目录时保持同步；提交 PR 前跑类型检查和语言
-检查。行为改动请附上你用来验证的命令或场景。
-
-## 许可证与致谢
-
-MIT。桥和最初的 desktop-profile 方案来自
-[paseo-dsh-desktop](https://github.com/Vincent-the-gamer/paseo-dsh-desktop)（MIT）。见插件目录下的
-`THIRD-PARTY-NOTICES.md`。
