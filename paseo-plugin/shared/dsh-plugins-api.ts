@@ -53,6 +53,9 @@ export const bundleInfoSchema = z.object({
   name: z.string(),
   version: z.string().optional(),
   description: z.string().optional(),
+  /** Repository URL from the installed package.json, when it is an HTTP(S) URL. */
+  repository: z.string().optional(),
+  homepage: z.string().optional(),
   enabled: z.boolean(),
   installed: z.boolean(),
   kind: z.enum(["bundle", "dependency", "missing"]),

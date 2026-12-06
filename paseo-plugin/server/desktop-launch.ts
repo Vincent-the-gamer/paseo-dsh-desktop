@@ -16,7 +16,7 @@
  */
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { dshHomeDir, launcherPath, profileDir, profileName } from "./bootstrap";
 import { BRIDGE_PACKAGE_NAME } from "./bridge-assets";
 
@@ -102,6 +102,61 @@ function findInstall(env: NodeJS.ProcessEnv = process.env): Install | undefined 
 /** Locate the install directory, or `undefined` when none of the candidates is one. */
 export function desktopInstallDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
   return findInstall(env)?.root;
+}
+
+/**
+ * A spawn description for the Desktop application's own Host entry.
+ *
+ * The Electron shell starts this entry to serve the browser UI on a loopback
+ * port and report the authenticated URL over IPC. It is the only supported way
+ * to mount the profile's client plugins (the settings pages, skins, IM pages)
+ * without reimplementing them.
+ */
+export interface DesktopWebHost extends DesktopLaunch {
+  cwd: string;
+  profile: string;
+}
+
+export function desktopWebHost(env: NodeJS.ProcessEnv = process.env): DesktopWebHost {
+  const profile = profileName();
+  const install = findInstall(env);
+  if (install === undefined) {
+    const seen = desktopInstallCandidates(env).join(", ");
+    throw new Error(
+      `the DeepSeek Harness desktop app was not found (looked in: ${seen}; set DSH_DESKTOP_HOME to its install directory)`,
+    );
+  }
+  const runtimeDir = join(install.resources, "app.asar", "dsh");
+  const primaryRuntime = join(install.resources, "runtime", "primary-runtime");
+  const nodeBin = join(install.resources, "runtime", "bin");
+  const entry = join(
+    runtimeDir,
+    "node_modules",
+    "@deepseek-ai",
+    "dsh-desktop-host",
+    "lib",
+    "index.js",
+  );
+  const pnpm = join(primaryRuntime, "dependencies", "pnpm", "bin", "pnpm.mjs");
+  return {
+    command: install.command,
+    args: [
+      "--expose-internals",
+      entry,
+      runtimeDir,
+      profileDir(profile, dshHomeDir()),
+      primaryRuntime,
+      pnpm,
+      nodeBin,
+    ],
+    env: {
+      ELECTRON_RUN_AS_NODE: "1",
+      DSH_DESKTOP_NODE_EXECUTABLE: install.command,
+      PATH: `${nodeBin}${delimiter}${env.PATH ?? ""}`,
+    },
+    cwd: profileDir(profile, dshHomeDir()),
+    profile,
+  };
 }
 
 /**

@@ -78,6 +78,67 @@
     "toolsLine": "工具  {{calls}}{{duration}}",
     "tools_other": "{{count}} 次"
   },
+  "market": {
+    "page": {
+      "title": "DSH 插件市场"
+    },
+    "heading": "DSH 插件市场",
+    "intro": "浏览社区插件并装进 desktop profile。有 DSH 市场缓存时直接读它；安装复用 Plugins 页的 dsh plugin 任务。",
+    "searchPlaceholder": "搜索插件，例如 通知、终端、记忆",
+    "tabDiscover": "发现",
+    "tabInstalled": "已安装（{{count}}）",
+    "installedCount": "已安装 {{count}} 个",
+    "installedEmpty": "还没有已安装的插件。",
+    "enabled": "已启用",
+    "disabled": "已停用",
+    "clientBadge": "带界面",
+    "updateTag": "可更新",
+    "github": "GitHub",
+    "homepage": "主页",
+    "remove": "卸载",
+    "confirmRemove": "确认卸载",
+    "enable": "启用",
+    "disable": "停用",
+    "removing": "正在卸载…",
+    "toggleFailed": "切换插件状态失败。",
+    "all": "全部",
+    "refresh": "刷新",
+    "count": "{{total}} 个插件",
+    "stale": "缓存已过期",
+    "install": "安装",
+    "update": "更新到 {{version}}",
+    "installed": "已安装",
+    "gitOnly": "Git 源",
+    "openPage": "详情",
+    "installing": "正在安装…",
+    "updating": "正在更新…",
+    "loadMore": "加载更多",
+    "loading": "加载中…",
+    "installFailed": "安装失败。",
+    "failed": "无法加载插件市场目录。"
+  },
+  "settingsUi": {
+    "page": {
+      "title": "DSH 设置"
+    },
+    "heading": "DSH 设置",
+    "intro": "直接用 DSH 自己的设置界面，和桌面版完全一致。本页会临时启动一个本机 Host，并在 Paseo 内置浏览器打开它；不发送对话，不消耗模型 token。",
+    "state": {
+      "stopped": "未运行",
+      "starting": "正在启动 DSH 界面…",
+      "running": "运行中",
+      "stopping": "正在停止…",
+      "failed": "启动失败"
+    },
+    "endpoint": "127.0.0.1:{{port}}",
+    "open": "打开 DSH 设置",
+    "reopen": "再次打开",
+    "stop": "停止 DSH 界面",
+    "refresh": "刷新",
+    "openHint": "在打开的 DSH 界面里点设置（齿轮）按钮，就是和桌面版相同的设置菜单。",
+    "notice": "这是 DSH 自己的界面，所以模型、IM、皮肤、插件等所有设置页都和桌面版一模一样。临时进程在本页 10 分钟无操作后自动停止，也可以手动停止；运行期间带副作用的插件可能与桌面版重复连接。",
+    "renderFailed": "DSH 设置页渲染失败。"
+  },
   "settings": {
     "title": "显示设置",
     "command": "DSH 显示设置",
@@ -153,7 +214,7 @@
     },
     "bundle": {
       "dependencyNote": "普通依赖，不是 DSH bundle，不会成为 profile 层。",
-      "clientNote": "界面只在 DSH Web/Desktop 显示。",
+      "clientNote": "带界面的插件从 DSH 市场安装；可编辑的设置项出现在 DSH 设置页。",
       "platforms": "支持的平台：{{platforms}}",
       "remove": "卸载",
       "confirmRemove": "确认卸载",

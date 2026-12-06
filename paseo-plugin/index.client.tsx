@@ -1,7 +1,10 @@
-import type { PluginClientContext, PluginSurfaceProps } from "@getpaseo/plugin/client";
-import { guardCleanup, installFatalGuard, report } from "./client/guard";
-import { PluginsIcon } from "./client/icons";
+import type { PluginClientContext, PluginScreenProps, PluginSurfaceProps } from "@getpaseo/plugin/client";
+import { FailedRow, guardCleanup, installFatalGuard, report, withPluginBoundary } from "./client/guard";
+import { MarketIcon, PluginsIcon, SlidersIcon } from "./client/icons";
+import { DshMarketScreen } from "./client/dsh-market-screen";
 import { DshPluginsPage } from "./client/dsh-plugins-page";
+import { DshSettingsScreen } from "./client/dsh-settings-screen";
+import { translateForLabel } from "./client/i18n";
 import { bootstrapLanguage } from "./client/language";
 import { persistentLabel } from "./client/labels";
 import { contributeStreamStats } from "./client/stream-stats";
@@ -20,6 +23,14 @@ function buildContributions(client: PluginClientContext) {
   const PluginsScreen = (props: PluginSurfaceProps) => (
     <DshPluginsPage {...props} openDisplaySettings={openDisplaySettings} />
   );
+  const MarketScreen = (props: PluginSurfaceProps) => <DshMarketScreen {...props} />;
+  const SettingsScreen = withPluginBoundary<PluginScreenProps>(
+    "dsh settings",
+    DshSettingsScreen,
+    (props) => <FailedRow theme={props.theme} message={translateForLabel("settingsUi.renderFailed")} />,
+  );
+  const marketTitle = persistentLabel("market.page.title");
+  const configTitle = persistentLabel("settingsUi.page.title");
   const cleanups = [
     guardCleanup("stream stats", () => contributeStreamStats(client)),
     guardCleanup("timeline", () => contributeTimeline(client)),
@@ -35,6 +46,28 @@ function buildContributions(client: PluginClientContext) {
       title,
       icon: PluginsIcon,
       surface: "dsh-plugins",
+    })),
+    guardCleanup("market screen", () => client.addScreen({
+      id: "dsh-market",
+      title: marketTitle,
+      Component: MarketScreen,
+    })),
+    guardCleanup("market sidebar", () => client.addSidebarItem({
+      id: "dsh-market",
+      title: marketTitle,
+      icon: MarketIcon,
+      surface: "dsh-market",
+    })),
+    guardCleanup("config screen", () => client.addScreen({
+      id: "dsh-config",
+      title: configTitle,
+      Component: SettingsScreen,
+    })),
+    guardCleanup("config sidebar", () => client.addSidebarItem({
+      id: "dsh-config",
+      title: configTitle,
+      icon: SlidersIcon,
+      surface: "dsh-config",
     })),
   ];
   return () => {

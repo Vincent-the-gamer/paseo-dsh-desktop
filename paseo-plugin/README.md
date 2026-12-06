@@ -52,7 +52,8 @@ Paseo 会提示一句「Plugins are trusted, unsandboxed code...」——插件�
    `package.json` / `cordis.yml` / `cordis.patch.yml`，桌面应用下次启动不受影响。
 2. 每次会话用 **DeepSeek Harness 自带的 Electron 二进制**（`ELECTRON_RUN_AS_NODE=1`）跑那个
    launcher，经由 profile 自己的 `runProfile` 启动 `desktop` profile —— 因为 `dsh --profile desktop`
-   被桌面版的 CLI 守卫明确拒绝（`desktop` 是保留给 Electron 应用的）。
+   被桌面版的 CLI 守卫明确拒绝（`desktop` 是保留给 Electron 应用的）。**DSH 设置**页另外临时
+   启动桌面应用自己的 Web Host，把真实设置界面开在 Paseo 内置浏览器里；不发送对话，可随时停止。
 3. 启动时叠一层只为桥服务的 patch：关掉 web UI 相关条目（`web-startup`/`webserver`/
    `web-runtime`/`connection`）、遥测、`session-title-llm` 与 `hmr`，插入 `paseo-bridge` 和提问卡
    用的 `tool-ask-user`。因此桥进程**不监听任何端口**，也不和桌面应用抢端口。
@@ -68,6 +69,9 @@ Paseo 会提示一句「Plugins are trusted, unsandboxed code...」——插件�
 ## 局限
 
 - 桥进程里 web UI 是关闭的：Paseo 只走 stdio 的 direct provider 通道，不需要那个界面。
+  **DSH 市场**完全在 Paseo 内读目录并用 `dsh plugin` 安装，并提供已安装列表与 GitHub 链接；
+  **DSH 设置**临时启动桌面应用自己的 Web Host，在 Paseo 内置浏览器里打开真实设置页，所以
+  模型、IM、皮肤等页面和桌面版完全一致；不发送对话，10 分钟无操作或手动停止即关。
 - 需要桌面版安装目录可读；如果挪了位置，设 `DSH_DESKTOP_HOME`。
 - 桌面版升级后如果目录结构变化，桥的启动方式要跟着调整。
 
@@ -131,7 +135,10 @@ for the Electron app), so the plugin provisions a small bridge plus launcher ins
 using the DeepSeek Harness binary as Node (`ELECTRON_RUN_AS_NODE=1`). A loader-only patch layer
 disables the web UI entries, telemetry, `session-title-llm` and `hmr`, and inserts the bridge - so the
 bridge process opens no ports. The profile's own `package.json`, `cordis.yml` and `cordis.patch.yml`
-are never written.
+are never written. The **DSH Market** reads the market's served catalog (or a cached npm catalog)
+and installs through `dsh plugin`; the **DSH Settings** screen starts the Desktop Host's own web UI
+on a loopback port and opens the real settings pages in Paseo's in-app browser. The Host is
+temporary, sends no prompt, and stops after idle or from the screen's Stop button.
 
 **Env:** `DSH_DESKTOP_HOME` (install dir), `DSH_PASEO_PROFILE` (profile name, default `desktop`),
 `DSH_HOME`.

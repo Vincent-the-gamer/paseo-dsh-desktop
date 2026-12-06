@@ -21,6 +21,12 @@ configured a second time.
   display settings for row spacing and command block height.
 - **A DSH plugins page** showing the desktop profile's bundle inventory, with enable, disable,
   install, update and remove actions, preflight checks and rollback.
+- **A native DSH plugin market** for browsing and searching the community catalog, installing npm
+  plugins through the same `dsh plugin` job, and managing the installed set (enable, disable,
+  update, remove, GitHub/homepage links); no second profile is started.
+- **The exact DSH settings UI** in Paseo's in-app browser: the screen starts the Desktop Host's own
+  web UI on a loopback port. No prompt is sent; the temporary Host stops after idle or from the
+  screen's Stop button.
 
 ## How it works
 
@@ -64,9 +70,9 @@ stored by DSH in its own session log under the DSH home, and by Paseo in the age
 own daemon. The plugin makes no network requests of its own, collects no telemetry, and sends
 nothing to the plugin author.
 
-One action does download software. The DSH plugins page can install, update and remove bundles for
-the desktop profile: it runs the DeepSeek Harness command-line tool against the profile, which
-downloads the chosen package and its dependencies from the npm registry into
+One action does download software. The DSH plugins page and the market can install, update and
+remove bundles for the desktop profile: they run the DeepSeek Harness command-line tool against the
+profile, which downloads the chosen package and its dependencies from the npm registry into
 `<DSH home>/profiles/desktop/node_modules`. This happens only after the user inspects a package in
 the screen and starts the action. The plugin checks the spec and the package's compatibility first,
 keeps the rest of the profile intact, and restores the previous state if the operation fails.
@@ -80,6 +86,8 @@ keeps the rest of the profile intact, and restores the previous state if the ope
   behaviour, not a filter in this plugin.
 - The desktop profile belongs to the desktop application, so changes made there apply to Paseo
   sessions, and any change this plugin makes is confined to the bridge directory above.
-- The bridge runs headless. The desktop application's browser UI is unavailable to Paseo sessions.
+- The bridge runs headless. The market is fully native. Settings open the real DSH UI through a
+  temporary Host process, so with the desktop app also open, side-effect plugins may connect twice;
+  the screen can stop the Host at any time.
 - An upgrade that changes the desktop application's internal layout can break the launch path; the
   plugin then needs an update.

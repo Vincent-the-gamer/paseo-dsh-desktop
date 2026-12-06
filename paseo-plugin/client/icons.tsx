@@ -42,6 +42,36 @@ export function PluginsIcon({ size, color }: PluginIconProps) {
   );
 }
 
+/** Four tiles, for the plugin market. */
+export function MarketIcon({ size, color }: PluginIconProps) {
+  const stroke = Math.max(1, size / 16);
+  const tile = (size - stroke * 3) / 2;
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: stroke,
+      }}
+    >
+      {[0, 1, 2, 3].map((index) => (
+        <View
+          key={index}
+          style={{
+            width: tile,
+            height: tile,
+            borderWidth: stroke,
+            borderColor: color,
+            borderRadius: stroke * 1.5,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
 /** Three sliders, for the timeline-style settings row. */
 export function SlidersIcon({ size, color }: PluginIconProps) {
   const stroke = Math.max(1, size / 16);

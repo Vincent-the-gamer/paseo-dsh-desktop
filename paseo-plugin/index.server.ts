@@ -6,7 +6,10 @@ import { languageSettings, timelineStyleSettings } from "./shared/settings";
 import { ensureDesktopBridge } from "./server/bootstrap";
 import { DshPlugins } from "./server/dsh-plugins";
 import { registerDshPluginsRpc } from "./server/dsh-plugins-rpc";
+import { Marketplace } from "./server/marketplace";
+import { registerMarketRpc } from "./server/market-rpc";
 import { createDshProvider } from "./server/provider";
+import { registerSettingsWebRpc } from "./server/settings-web-rpc";
 
 /**
  * Register the DeepSeek Harness provider on the reserved `desktop` DSH profile.
@@ -103,9 +106,12 @@ export default function contribute(server: PluginServerContext) {
 
   const manager = new DshPlugins();
   const disposePlugins = registerDshPluginsRpc(server, manager);
+  registerMarketRpc(server, new Marketplace());
+  const disposeSettings = registerSettingsWebRpc(server);
   server.registerProvider(createDshProvider());
 
   return () => {
     disposePlugins();
+    disposeSettings();
   };
 }

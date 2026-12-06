@@ -1,9 +1,15 @@
+import type { PluginText } from "@getpaseo/plugin/client";
 import { Platform } from "react-native";
 import { translateForLabel } from "./i18n";
 import { messages } from "./messages";
 
 /** Host-owned labels this plugin registers; each is a key in every catalog. */
-export type PersistentKey = "plugins.page.title" | "settings.title" | "settings.command";
+export type PersistentKey =
+  | "plugins.page.title"
+  | "market.page.title"
+  | "settingsUi.page.title"
+  | "settings.title"
+  | "settings.command";
 
 /**
  * The screen, sidebar and settings labels are persistent host-owned
@@ -17,7 +23,11 @@ export type PersistentKey = "plugins.page.title" | "settings.title" | "settings.
  * an abort of the whole app. Resolve the entry from the bundled catalog there;
  * the desktop (web) host keeps the persistent message.
  */
+// `message()`'s conditional argument tuple cannot be proved for a union of
+// keys even when every member is argument-free; PersistentKey is the closed set.
+const messageFor = messages.message as unknown as (key: PersistentKey) => PluginText;
+
 export function persistentLabel(key: PersistentKey) {
-  if (Platform.OS === "web") return messages.message(key);
+  if (Platform.OS === "web") return messageFor(key);
   return translateForLabel(key);
 }
