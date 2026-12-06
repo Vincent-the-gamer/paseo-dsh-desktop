@@ -79,6 +79,67 @@
     "tools_one": "{{count}} call",
     "tools_other": "{{count}} calls"
   },
+  "market": {
+    "page": {
+      "title": "DSH Plugin Market"
+    },
+    "heading": "DSH plugin market",
+    "intro": "Browse community plugins and install them into the desktop profile. The catalog comes from the DSH market's own cache when present; installation uses the same dsh plugin job as the Plugins page.",
+    "searchPlaceholder": "Search plugins, e.g. notification, terminal, memory",
+    "tabDiscover": "Discover",
+    "tabInstalled": "Installed ({{count}})",
+    "installedCount": "{{count}} installed",
+    "installedEmpty": "No installed plugins yet.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "clientBadge": "UI",
+    "updateTag": "Update available",
+    "github": "GitHub",
+    "homepage": "Homepage",
+    "remove": "Remove",
+    "confirmRemove": "Confirm removal",
+    "enable": "Enable",
+    "disable": "Disable",
+    "removing": "Removing…",
+    "toggleFailed": "Could not change the plugin state.",
+    "all": "All",
+    "refresh": "Refresh",
+    "count": "{{total}} plugins",
+    "stale": "stale cache",
+    "install": "Install",
+    "update": "Update to {{version}}",
+    "installed": "Installed",
+    "gitOnly": "Git source",
+    "openPage": "Details",
+    "installing": "Installing…",
+    "updating": "Updating…",
+    "loadMore": "Load more",
+    "loading": "Loading…",
+    "installFailed": "Installation failed.",
+    "failed": "Could not load the market catalog."
+  },
+  "settingsUi": {
+    "page": {
+      "title": "DSH Settings"
+    },
+    "heading": "DSH settings",
+    "intro": "The exact DSH settings pages, drawn by DSH itself. This screen starts a temporary Host on a loopback port and opens it in Paseo's in-app browser; no prompt is sent and no model tokens are spent.",
+    "state": {
+      "stopped": "Not running",
+      "starting": "Starting the DSH UI…",
+      "running": "Running",
+      "stopping": "Stopping…",
+      "failed": "Could not start"
+    },
+    "endpoint": "127.0.0.1:{{port}}",
+    "open": "Open DSH settings",
+    "reopen": "Open again",
+    "stop": "Stop DSH UI",
+    "refresh": "Refresh",
+    "openHint": "In the opened DSH UI, click the settings (gear) button to get the same menu as the desktop app.",
+    "notice": "This is DSH's own UI, so every settings page (models, IM, skins, plugins…) looks exactly like the desktop app. The temporary process stops after 10 minutes without this screen, or when you press Stop. Side-effect plugins may connect alongside the desktop app while it runs.",
+    "renderFailed": "The DSH settings screen could not be rendered."
+  },
   "settings": {
     "title": "Display settings",
     "command": "DSH display settings",
@@ -154,7 +215,7 @@
     },
     "bundle": {
       "dependencyNote": "This is a plain dependency, not a DSH bundle; it does not become a profile layer.",
-      "clientNote": "Its UI only appears in DSH Web/Desktop.",
+      "clientNote": "Its interface is installed from the DSH market; editable settings appear on the DSH settings screen.",
       "platforms": "Supported platforms: {{platforms}}",
       "remove": "Remove",
       "confirmRemove": "Confirm removal",

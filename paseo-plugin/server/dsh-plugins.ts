@@ -220,6 +220,22 @@ function packageDsh(pkg: Record<string, unknown>): Record<string, unknown> | und
   return isRecord(pkg.dsh) ? pkg.dsh : undefined;
 }
 
+/** A package's repository/homepage as an HTTP(S) URL, stripping npm's `git+`. */
+function packageLink(value: unknown): string | undefined {
+  const raw = typeof value === "string"
+    ? value
+    : isRecord(value)
+      ? stringValue(value.url)
+      : undefined;
+  if (raw === undefined) return undefined;
+  try {
+    const url = new URL(raw.replace(/^git\+/u, ""));
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function hasBundleManifest(pkg: Record<string, unknown>): boolean {
   const dsh = packageDsh(pkg);
   return isRecord(dsh?.bundle);
@@ -700,6 +716,8 @@ export class DshPlugins {
       : pkg !== undefined
         ? stringValue(pkg.description) ?? ""
         : "";
+    const repository = pkg === undefined ? undefined : packageLink(pkg.repository);
+    const homepage = pkg === undefined ? undefined : packageLink(pkg.homepage);
     const updatable = !official
       && !protectedBundle
       && installed
@@ -719,6 +737,8 @@ export class DshPlugins {
       name,
       ...(version === undefined ? {} : { version }),
       description,
+      ...(repository === undefined ? {} : { repository }),
+      ...(homepage === undefined ? {} : { homepage }),
       enabled,
       installed,
       kind,
